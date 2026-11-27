@@ -83,7 +83,9 @@ code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--cod
 @media (max-width:720px){.two,.roadmap{grid-template-columns:1fr}.hero{padding-block:40px 24px}}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:60px}
-#theme{margin-left:auto;flex:none;background:transparent;border:1.5px solid var(--line);color:var(--fg);border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:15px;line-height:1}
+header.top .wrap{scrollbar-width:none}
+header.top .wrap::-webkit-scrollbar{display:none}
+#theme{margin-left:auto;flex:none;position:sticky;right:0;box-shadow:-10px 0 10px var(--bg);background:var(--bg)!important;background:transparent;border:1.5px solid var(--line);color:var(--fg);border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:15px;line-height:1}
 #theme:hover{border-color:var(--mut)}
 </style>
 <script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
