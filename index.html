@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Language Tax Explorer — Your language sets the price of AI</title>
+<meta name="description" content="Same 60 questions in Kazakh, Russian and English on three open language models: Kazakh costs up to 2.4× more tokens and gets about half as many right answers. An interactive explainer.">
+<meta name="author" content="Aisar Dugashev">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Language Tax Explorer">
+<meta property="og:description" content="Your language sets the price of AI: Kazakh pays up to 2.4× more tokens and gets fewer right answers. Explore why, step by step.">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f5f3ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#12110d" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23c2410c'/%3E%3Ctext x='32' y='44' font-family='Arial' font-weight='700' font-size='34' fill='%23fff' text-anchor='middle'%3E%C3%972%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+:root{--bg:#f5f3ee;--card:#fffefa;--fg:#1b1a16;--mut:#666052;--line:#e0dace;--kk:#c2410c;--ru:#4338ca;--en:#0f766e;--acc:#c2410c;--chip:#ece6d8;--code:#f0ece2;--ok:#15803d;--onacc:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12110d;--card:#1e1b16;--fg:#f0ebdf;--mut:#a39c8b;--line:#36312a;--kk:#fb923c;--ru:#a5b4fc;--en:#2dd4bf;--acc:#fb923c;--chip:#2a251e;--code:#181611;--ok:#4ade80;--onacc:#1a1208;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12110d;--card:#1e1b16;--fg:#f0ebdf;--mut:#a39c8b;--line:#36312a;--kk:#fb923c;--ru:#a5b4fc;--en:#2dd4bf;--acc:#fb923c;--chip:#2a251e;--code:#181611;--ok:#4ade80;--onacc:#1a1208;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:17px/1.6 Inter,system-ui,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+header.top .wrap{display:flex;gap:18px;align-items:center;padding-block:10px;overflow-x:auto}
+header.top b{font:700 16px "Space Grotesk",sans-serif;white-space:nowrap}
+header.top a{color:var(--mut);text-decoration:none;font-size:14px;white-space:nowrap}
+header.top a:hover{color:var(--fg)}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;text-wrap:balance;line-height:1.15;margin:0}
+.hero{padding-block:64px 40px}
+.kicker{font:600 13px Inter;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(36px,6vw,64px);margin:12px 0 18px;max-width:16ch}
+.hero p{font-size:20px;max-width:60ch;color:var(--mut);margin:0}
+.hero .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:34px}
+.num{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.num b{display:block;font:700 40px/1.1 "Space Grotesk",sans-serif}
+.num span{font-size:14.5px;color:var(--mut)}
+section.ch{padding-block:46px;border-top:1px solid var(--line)}
+.step{font:600 13px Inter;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+section.ch h2{font-size:clamp(26px,3.6vw,36px);margin:8px 0 12px}
+.lede{max-width:64ch;color:var(--mut);margin:0 0 20px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--acc);color:var(--onacc);border:0;border-radius:11px;padding:9px 16px;font:600 15px Inter,sans-serif;cursor:pointer}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:transparent;color:inherit;font:600 14px Inter;padding:8px 14px;cursor:pointer}
+.seg button.on{background:var(--fg);color:var(--bg)}
+input[type=text],input[type=number]{border:1.5px solid var(--line);border-radius:11px;background:var(--bg);color:inherit;font:inherit;padding:9px 12px;width:100%}
+.chars{display:flex;flex-wrap:wrap;gap:5px;margin-top:14px}
+.c{border:1px solid var(--line);border-radius:8px;padding:4px 7px;text-align:center;min-width:34px;background:var(--bg)}
+.c b{display:block;font:600 18px "JetBrains Mono",monospace}
+.c span{font-size:11px;color:var(--mut)}
+.c.b2{border-color:var(--ru);background:color-mix(in srgb,var(--ru) 12%,var(--card))}
+.c.kk{border-color:var(--kk);background:color-mix(in srgb,var(--kk) 16%,var(--card))}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font:700 26px "Space Grotesk",sans-serif}
+.stat span{font-size:13px;color:var(--mut)}
+.tok{display:inline-block;border-radius:7px;padding:2px 7px;margin:3px 2px;font:15px "JetBrains Mono",monospace;border:1px solid var(--line)}
+.tok:nth-child(3n+1){background:color-mix(in srgb,var(--kk) 15%,var(--card))}
+.tok:nth-child(3n+2){background:color-mix(in srgb,var(--en) 15%,var(--card))}
+.tok:nth-child(3n){background:color-mix(in srgb,var(--ru) 15%,var(--card))}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto}
+.note{font-size:14px;color:var(--mut);margin-top:12px;max-width:72ch}
+.callout{border-left:3px solid var(--acc);padding:4px 0 4px 14px;margin:16px 0 0;font-weight:500;max-width:66ch}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.rm{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.rm i{font:700 13px Inter;font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--acc)}
+.rm h3{font-size:20px;margin:6px 0 8px}
+.rm p{margin:0;color:var(--mut);font-size:15.5px}
+.rm.now{border-color:var(--acc)}
+footer{border-top:1px solid var(--line);padding-block:30px 50px;color:var(--mut);font-size:14px}
+code{font-family:"JetBrains Mono",monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:5px}
+@media (max-width:720px){.two,.roadmap{grid-template-columns:1fr}.hero{padding-block:40px 24px}}
+html{scroll-behavior:smooth}
+section[id]{scroll-margin-top:60px}
+#theme{margin-left:auto;flex:none;background:transparent;border:1.5px solid var(--line);color:var(--fg);border-radius:9px;width:34px;height:30px;cursor:pointer;font-size:15px;line-height:1}
+#theme:hover{border-color:var(--mut)}
+</style>
+<script>try{const t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body style="margin:0">
+
+<header class="top"><div class="wrap"><b>Language Tax</b><a href="#bytes">1 Bytes</a><a href="#bpe">2 Tokenizer</a><a href="#cost">3 Cost</a><a href="#quality">4 Quality</a><a href="#calc">5 Calculator</a><a href="#router">6 Router</a><a href="#next">7 Next</a><button id="theme" type="button" aria-label="Toggle light/dark theme" title="Toggle theme">◐</button></div></header>
+
+<div class="wrap">
+<section class="hero">
+<div class="kicker">KAI Conference 2026 · Ethics, equality and law in AI</div>
+<h1>Your language sets the price of AI.</h1>
+<p>We asked the same 60 questions in Kazakh, Russian and English to three open language models. A Kazakh speaker pays up to 2.4× more tokens and gets half as many right answers or fewer. Explore why, step by step.</p>
+<div class="nums">
+<div class="num"><b style="color:var(--kk)">×2.38</b><span>tokens for the same Kazakh question (cl100k_base)</span></div>
+<div class="num"><b style="color:var(--kk)">0.18–0.45</b><span>accuracy in Kazakh across 3 models</span></div>
+<div class="num"><b style="color:var(--en)">0.78–0.83</b><span>accuracy in English, same questions</span></div>
+<div class="num"><b>p &lt; 0.0001</b><span>Kazakh vs English gap, every model, Holm-corrected</span></div>
+</div>
+</section>
+
+<section class="ch" id="bytes">
+<div class="step">Step 1 · Where it starts</div>
+<h2>A Kazakh letter weighs twice as much</h2>
+<p class="lede">Modern tokenizers first turn text into UTF-8 bytes. A Latin letter is 1 byte. Cyrillic is 2 bytes, and so are Kazakh letters like <b>ә ғ қ ң ө ұ ү һ і</b>, which are also rare in training data. Type anything.</p>
+<div class="panel">
+<div class="row"><div class="seg" id="bseg"><button data-k="kk" class="on">Kazakh</button><button data-k="ru">Russian</button><button data-k="en">English</button></div></div>
+<div style="margin-top:12px"><input type="text" id="bin"></div>
+<div class="stats" id="bstats"></div>
+<div class="chars" id="bchars"></div>
+<div class="legend"><span><i class="sw" style="background:color-mix(in srgb,var(--kk) 40%,var(--card))"></i>Kazakh-specific letter</span><span><i class="sw" style="background:color-mix(in srgb,var(--ru) 30%,var(--card))"></i>2-byte character</span><span><i class="sw" style="background:var(--bg);border:1px solid var(--line)"></i>1 byte</span></div>
+</div>
+</section>
+
+<section class="ch" id="bpe">
+<div class="step">Step 2 · How the tax is learned</div>
+<h2>Train a tokenizer yourself and watch the gap grow</h2>
+<p class="lede">Byte-Pair Encoding repeatedly glues the most frequent pair of symbols into one token. This toy corpus is like the real internet: about 300 English words for every 10 Kazakh ones. The vocabulary has room for only 24 merges. Press <b>Train</b> and see who gets them.</p>
+<div class="panel">
+<div class="row"><button class="btn" id="p1">Train +1 merge</button><button class="btn ghost" id="p10">+10</button><button class="btn ghost" id="pr">Reset</button><span class="note" style="margin:0" id="pinfo"></span></div>
+<div id="pbody"></div>
+<svg id="pchart" viewBox="0 0 620 150" aria-label="Token counts over merges"></svg>
+<div class="legend"><span><i class="sw" style="background:var(--en)"></i>English phrase</span><span><i class="sw" style="background:var(--kk)"></i>Kazakh phrase (same meaning)</span></div>
+</div>
+</section>
+
+<section class="ch" id="cost">
+<div class="step">Step 3 · The cost tax (measured)</div>
+<h2>Same question, more tokens</h2>
+<p class="lede">Average token count relative to the English version of the same question, over 60 questions, on two real tokenizers.</p>
+<div class="panel">
+<div class="row"><div class="seg" id="tseg"><button data-t="0" class="on">OpenAI cl100k_base</button><button data-t="1">Qwen2.5</button></div></div>
+<svg id="tchart" viewBox="0 0 620 190" aria-label="Token ratio by language" style="margin-top:12px"></svg>
+<p class="note">tokens_vs_en = tokens of the question ÷ tokens of its English translation (same q_id). Russian pays too; Kazakh pays the most.</p>
+</div>
+</section>
+
+<section class="ch" id="quality">
+<div class="step">Step 4 · The quality tax (measured)</div>
+<h2>Paying more, getting fewer right answers</h2>
+<p class="lede">Strict accuracy on 60 questions × 2 repeats per language. An unreadable answer counts as wrong. Lines show 95% bootstrap intervals over questions (Kazakh).</p>
+<div class="panel">
+<svg id="achart" viewBox="0 0 620 250" aria-label="Accuracy by model and language"></svg>
+<div class="legend"><span><i class="sw" style="background:var(--kk)"></i>Kazakh</span><span><i class="sw" style="background:var(--ru)"></i>Russian</span><span><i class="sw" style="background:var(--en)"></i>English</span></div>
+<p class="callout">Kazakh vs English: Holm-corrected exact McNemar p = 3.3×10⁻⁵ (qwen), 7.2×10⁻⁵ (gemma), 2.8×10⁻⁹ (llama). Russian vs English is not significant for qwen and gemma.</p>
+</div>
+</section>
+
+<section class="ch" id="calc">
+<div class="step">Step 5 · What it means for a person</div>
+<h2>The language tax calculator</h2>
+<p class="lede">Imagine a student who asks an AI the same things in different languages. Same budget of tokens, different results. Ratios are the measured cl100k_base averages; accuracies are the measured qwen2.5:3b values.</p>
+<div class="panel">
+<div class="two">
+<div><label class="note" style="margin:0">Questions per day</label><input type="number" id="cq" value="40" min="1" max="10000"></div>
+<div><label class="note" style="margin:0">Tokens per English question</label><input type="number" id="ct" value="25" min="1" max="10000"></div>
+</div>
+<svg id="cchart" viewBox="0 0 620 200" aria-label="Calculator" style="margin-top:14px"></svg>
+<p class="note" id="cnote"></p>
+</div>
+</section>
+
+<section class="ch" id="router">
+<div class="step">Step 6 · Can we route around it?</div>
+<h2>A router that picks the cheapest safe strategy</h2>
+<p class="lede">For each question the router predicts cost and error risk for three strategies, then takes the cheapest one whose risk is below a threshold. This is the real cost–accuracy curve from the project. Move the threshold.</p>
+<div class="panel">
+<div class="row"><span class="note" style="margin:0;min-width:150px">Risk threshold: <b id="rthv" style="color:var(--fg);font-size:20px"></b></span><input type="range" id="rth" min="0" max="18" value="18" style="flex:1;min-width:200px"></div>
+<div class="stats" id="rstats"></div>
+<svg id="rchart" viewBox="0 0 620 250" aria-label="Router cost versus accuracy"></svg>
+<p class="note" id="rnote"></p>
+<p class="callout">Honest result: at the chosen threshold the router learns "answer in English unless the question already is". It saves 19.9% tokens versus answering directly, an upper bound because translation is assumed free. Against always translating it saves nothing.</p>
+</div>
+</section>
+
+<section class="ch" id="next">
+<div class="step">Step 7 · Where this research goes</div>
+<h2>Measuring the tax is step one</h2>
+<p class="lede">The goal is AI that is equally cheap, accurate and energy-efficient for everyone.</p>
+<div class="roadmap">
+<div class="rm now"><i>Now</i><h3>Measure the tax</h3><p>Reproducible numbers for Kazakh, Russian and English: cost, quality, statistics, a predictor and a router.</p></div>
+<div class="rm"><i>Next</i><h3>A shared bridge language</h3><p>Test a regular, easy-to-learn language in the spirit of Esperanto as a common layer for training and translation: fewer tokens per meaning, cleaner round trips. A hypothesis to test, not a result.</p></div>
+<div class="rm"><i>Goal</i><h3>AI for everyone</h3><p>No one should pay more or get worse answers because of the language they were born into. A bridge adds access; it does not replace native languages.</p></div>
+</div>
+</section>
+</div>
+
+<footer><div class="wrap">Aisar Dugashev · Lyceum No. 134, Almaty · KIMEP AI Challenge 2026 · Data: 60 questions × 3 languages, models qwen2.5:3b, gemma2:2b, llama3.2:3b via Ollama (temperature 0.5, 2 repeats), 1,080 answers. Tokenizers: tiktoken cl100k_base, Qwen/Qwen2.5-0.5B. Results are preliminary (n = 60).</div></footer>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const f=(x,d=2)=>Number(x).toFixed(d);
+
+/* 1 bytes */
+const KK=new Set([..."әғқңөұүһіӘҒҚҢӨҰҮҺІ"]);const enc=new TextEncoder();
+const PRE={kk:"240 санының 15%-ы нешеге тең? Тек санды жазыңыз.",ru:"Сколько будет 15% от 240? Введите только число.",en:"What is 15% of 240? Enter only the number."};
+function bytes(){const s=$("#bin").value,ch=[...s],b=enc.encode(s).length,kk=ch.filter(c=>KK.has(c)).length,m=ch.filter(c=>enc.encode(c).length>1).length;
+ $("#bstats").innerHTML=`<div class="stat"><b>${ch.length}</b><span>characters</span></div><div class="stat"><b>${b}</b><span>UTF-8 bytes</span></div><div class="stat"><b>${f(b/Math.max(ch.length,1),2)}</b><span>bytes per character</span></div><div class="stat"><b style="color:var(--kk)">${kk}</b><span>Kazakh-specific letters</span></div>`;
+ $("#bchars").innerHTML=ch.map(c=>{const n=enc.encode(c).length;return`<div class="c ${KK.has(c)?"kk":n>1?"b2":""}"><b>${c===" "?"␣":esc(c)}</b><span>${n} B</span></div>`}).join("")}
+$("#bin").value=PRE.kk;$("#bin").oninput=bytes;
+$$("#bseg button").forEach(b=>b.onclick=()=>{$$("#bseg button").forEach(x=>x.classList.toggle("on",x===b));$("#bin").value=PRE[b.dataset.k];bytes()});bytes();
+
+/* 2 BPE */
+const CORP={"the":60,"weather":25,"is":40,"nice":20,"there":15,"this":25,"in":30,"with":15,"where":10,"what":12,"when":10,"ice":6,"wish":6,"ауа":2,"райы":2,"жақсы":3,"бұл":2,"қала":1};
+const T=["the weather is nice","ауа райы жақсы"];let merges=[],hist=[];
+const seg=w=>{let t=[...w];for(const[a,b]of merges){const o=[];for(let i=0;i<t.length;i++){if(i<t.length-1&&t[i]===a&&t[i+1]===b){o.push(a+b);i++}else o.push(t[i])}t=o}return t};
+const tok=s=>s.split(" ").flatMap(seg);
+const BUDGET=24;
+function stepBPE(){if(merges.length>=BUDGET)return;const cnt=new Map();for(const[w,fr]of Object.entries(CORP)){const t=seg(w);for(let i=0;i<t.length-1;i++){const k=t[i]+"\u0001"+t[i+1];cnt.set(k,(cnt.get(k)||0)+fr)}}let best=null,bv=0;for(const[k,v]of cnt)if(v>bv){bv=v;best=k}if(!best)return;const[a,b]=best.split("\u0001");merges.push([a,b,bv])}
+function drawBPE(){const r=T.map(tok);hist[merges.length]=[r[0].length,r[1].length];
+ $("#pinfo").textContent=`Merges learned: ${merges.length}`+(merges.length?` · last: "${merges.at(-1)[0]}" + "${merges.at(-1)[1]}" (seen ${merges.at(-1)[2]}×)`:"");
+ $("#pbody").innerHTML=T.map((s,i)=>`<h3 style="margin:16px 0 4px;font-size:17px">${i?"Kazakh":"English"}: <span style="color:${i?"var(--kk)":"var(--en)"}">${r[i].length} tokens</span> <span class="note">${esc(s)}</span></h3><div>${r[i].map(x=>`<span class="tok">${esc(x)}</span>`).join("")}</div>`).join("")+`<div class="stats"><div class="stat"><b style="color:var(--kk)">${f(r[1].length/r[0].length,2)}×</b><span>Kazakh ÷ English tokens now</span></div><div class="stat"><b>${merges.length} / ${BUDGET}</b><span>vocabulary budget used</span></div></div>${merges.length>=BUDGET?'<p class="callout">Vocabulary budget spent. Real tokenizers also stop at a fixed size (cl100k_base has about 100k tokens). Every merge went to English; the Kazakh phrase never got its turn.</p>':''}`;
+ $("#p1").disabled=$("#p10").disabled=merges.length>=BUDGET;
+ const pts=hist.map((h,i)=>h?[i,h]:null).filter(Boolean);const mx=BUDGET;const X=i=>40+i/mx*560,Y=v=>130-v/18*110;
+ const line=k=>pts.map((p,j)=>(j?"L":"M")+X(p[0])+" "+Y(p[1][k])).join(" ");
+ $("#pchart").innerHTML=`<line x1="40" x2="600" y1="130" y2="130" stroke="${css("--line")}"/>${[0,6,12,18].map(v=>`<text x="34" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="${css("--mut")}">${v}</text>`).join("")}<text x="320" y="147" font-size="11" text-anchor="middle" fill="${css("--mut")}">merges learned →</text><path d="${line(1)}" fill="none" stroke="${css("--kk")}" stroke-width="2.5"/><path d="${line(0)}" fill="none" stroke="${css("--en")}" stroke-width="2.5"/>`}
+$("#p1").onclick=()=>{stepBPE();drawBPE()};$("#p10").onclick=()=>{for(let i=0;i<10;i++)stepBPE();drawBPE()};$("#pr").onclick=()=>{merges=[];hist=[];drawBPE()};drawBPE();
+
+/* 3 cost */
+const RATIO=[{kk:2.38,ru:1.61,en:1},{kk:2.00,ru:1.32,en:1}];let tk=0;
+function drawCost(){const r=RATIO[tk];const L=[["en","English"],["ru","Russian"],["kk","Kazakh"]];const X=v=>110+v/2.6*480;
+ $("#tchart").innerHTML=L.map(([k,n],i)=>{const y=20+i*55;return`<text x="100" y="${y+25}" text-anchor="end" font-size="15" fill="${css("--fg")}" font-weight="600">${n}</text><rect x="110" y="${y}" width="${X(r[k])-110}" height="38" rx="6" fill="${css("--"+k)}" style="transition:width .5s"/><text x="${X(r[k])+8}" y="${y+25}" font-size="16" font-weight="700" fill="${css("--fg")}">×${f(r[k],2)}</text>`}).join("")+`<line x1="${X(1)}" x2="${X(1)}" y1="10" y2="180" stroke="${css("--mut")}" stroke-dasharray="4 4"/>`}
+$$("#tseg button").forEach(b=>b.onclick=()=>{tk=+b.dataset.t;$$("#tseg button").forEach(x=>x.classList.toggle("on",x===b));drawCost()});drawCost();
+
+/* 4 accuracy */
+const ACC=[["qwen2.5:3b",{kk:[0.450,0.333,0.567],ru:[0.817],en:[0.833]}],["gemma2:2b",{kk:[0.325,0.233,0.417],ru:[0.775],en:[0.783]}],["llama3.2:3b",{kk:[0.183,0.108,0.258],ru:[0.592],en:[0.808]}]];
+function drawAcc(){const X=v=>130+v*470;let h=`${[0,0.25,0.5,0.75,1].map(v=>`<line x1="${X(v)}" x2="${X(v)}" y1="10" y2="215" stroke="${css("--line")}"/><text x="${X(v)}" y="235" font-size="12" text-anchor="middle" fill="${css("--mut")}">${v}</text>`).join("")}`;
+ ACC.forEach(([m,d],i)=>{const y=40+i*70;h+=`<text x="120" y="${y+5}" text-anchor="end" font-size="14" font-weight="600" fill="${css("--fg")}">${m}</text><line x1="${X(d.kk[0])}" x2="${X(d.en[0])}" y1="${y}" y2="${y}" stroke="${css("--line")}" stroke-width="6" stroke-linecap="round"/>`;
+  if(d.kk[1]!==undefined)h+=`<line x1="${X(d.kk[1])}" x2="${X(d.kk[2])}" y1="${y}" y2="${y}" stroke="${css("--kk")}" stroke-width="2"/><line x1="${X(d.kk[1])}" x2="${X(d.kk[1])}" y1="${y-7}" y2="${y+7}" stroke="${css("--kk")}" stroke-width="2"/><line x1="${X(d.kk[2])}" x2="${X(d.kk[2])}" y1="${y-7}" y2="${y+7}" stroke="${css("--kk")}" stroke-width="2"/>`;
+  ["kk","ru","en"].forEach(l=>{h+=`<circle cx="${X(d[l][0])}" cy="${y}" r="8" fill="${css("--"+l)}" stroke="${css("--card")}" stroke-width="2"><title>${m} ${l}: ${d[l][0]}</title></circle>`});
+  h+=`<text x="${X(d.kk[0])}" y="${y+26}" font-size="12" text-anchor="middle" fill="${css("--kk")}" font-weight="700">${f(d.kk[0],2)}</text><text x="${X(d.en[0])}" y="${y+26}" font-size="12" text-anchor="middle" fill="${css("--en")}" font-weight="700">${f(d.en[0],2)}</text>`});
+ $("#achart").innerHTML=h}
+drawAcc();
+
+/* 5 calculator */
+function drawCalc(){const q=Math.max(1,Math.min(10000,+$("#cq").value||1)),t=Math.max(1,Math.min(10000,+$("#ct").value||1));
+ const L=[["en","English",1,0.833],["ru","Russian",1.61,0.817],["kk","Kazakh",2.38,0.450]];const rows=L.map(([k,n,r,a])=>({k,n,tok:q*t*r*30,right:q*a*30}));
+ const mx=Math.max(...rows.map(r=>r.tok));const X=v=>110+v/mx*330;
+ $("#cchart").innerHTML=`<text x="110" y="14" font-size="12" fill="${css("--mut")}">tokens per month</text><text x="610" y="14" font-size="12" text-anchor="end" fill="${css("--mut")}">right answers per month</text>`+rows.map((r,i)=>{const y=26+i*56;return`<text x="100" y="${y+24}" text-anchor="end" font-size="15" font-weight="600" fill="${css("--fg")}">${r.n}</text><rect x="110" y="${y}" width="${X(r.tok)-110}" height="36" rx="6" fill="${css("--"+r.k)}"/><text x="${X(r.tok)+8}" y="${y+24}" font-size="14" font-weight="700" fill="${css("--fg")}">${Math.round(r.tok).toLocaleString("en-US")}</text><text x="610" y="${y+24}" font-size="16" font-weight="700" text-anchor="end" fill="${css("--"+r.k)}">${Math.round(r.right).toLocaleString("en-US")} ✓</text>`}).join("");
+ const en=rows[0],kk=rows[2];
+ $("#cnote").innerHTML=`Over 30 days a Kazakh speaker spends <b>${Math.round(kk.tok-en.tok).toLocaleString("en-US")}</b> more tokens than an English speaker and gets <b>${Math.round(en.right-kk.right).toLocaleString("en-US")}</b> fewer right answers. We count tokens, not money: prices differ by provider.`}
+$("#cq").oninput=drawCalc;$("#ct").oninput=drawCalc;drawCalc();
+
+/* 6 router */
+const RC=[[0.05,76.63,0.8,0.106,0.372,0.522],[0.1,75.28,0.794,0.139,0.394,0.467],[0.15,73.05,0.794,0.172,0.483,0.344],[0.2,71.49,0.794,0.178,0.539,0.283],[0.25,70.48,0.794,0.217,0.544,0.239],[0.3,69.24,0.783,0.239,0.572,0.189],[0.35,68.11,0.778,0.278,0.578,0.144],[0.4,66.06,0.767,0.317,0.633,0.05],[0.45,65.41,0.767,0.328,0.656,0.017],[0.5,65.07,0.767,0.333,0.667,0],[0.55,65.07,0.767,0.333,0.667,0],[0.6,65.07,0.767,0.333,0.667,0],[0.65,65.07,0.767,0.333,0.667,0],[0.7,65.07,0.767,0.333,0.667,0],[0.75,65.07,0.767,0.333,0.667,0],[0.8,65.07,0.767,0.333,0.667,0],[0.85,65.07,0.767,0.333,0.667,0],[0.9,65.07,0.767,0.333,0.667,0],[0.95,65.07,0.767,0.333,0.667,0]];
+const BASE=[["always direct",81.24,0.639],["always via English",65.07,0.767],["always stronger model",102.29,0.711]];
+function drawRouter(){const r=RC[+$("#rth").value];$("#rthv").textContent=f(r[0],2);
+ $("#rstats").innerHTML=`<div class="stat"><b>${f(r[1],1)}</b><span>tokens per question</span></div><div class="stat"><b>${f(r[2],3)}</b><span>accuracy</span></div><div class="stat"><b>${Math.round(r[4]*100)}%</b><span>sent via English</span></div><div class="stat"><b>${Math.round(r[5]*100)}%</b><span>sent to stronger model</span></div>`;
+ const X=c=>60+(c-60)/(106-60)*530,Y=a=>215-(a-0.6)/(0.83-0.6)*195;
+ let h=`${[65,75,85,95,105].map(c=>`<text x="${X(c)}" y="238" font-size="12" text-anchor="middle" fill="${css("--mut")}">${c}</text>`).join("")}${[0.65,0.7,0.75,0.8].map(a=>`<line x1="60" x2="590" y1="${Y(a)}" y2="${Y(a)}" stroke="${css("--line")}" stroke-dasharray="2 4"/><text x="52" y="${Y(a)+4}" font-size="12" text-anchor="end" fill="${css("--mut")}">${a}</text>`).join("")}`;
+ h+=`<path d="${RC.map((p,i)=>(i?"L":"M")+X(p[1])+" "+Y(p[2])).join(" ")}" fill="none" stroke="${css("--en")}" stroke-width="2.5"/>`;
+ BASE.forEach(([n,c,a])=>{const right=n==="always stronger model";h+=`<circle cx="${X(c)}" cy="${Y(a)}" r="6" fill="${css("--card")}" stroke="${css("--fg")}" stroke-width="1.5"/><text x="${X(c)+(right?-10:n==="always via English"?-6:10)}" y="${Y(a)+(n==="always via English"?24:4)}" font-size="12.5" text-anchor="${right?"end":"start"}" fill="${css("--fg")}">${n}</text>`});
+ h+=`<circle cx="${X(r[1])}" cy="${Y(r[2])}" r="9" fill="${css("--acc")}"/><text x="${X(r[1])+12}" y="${Y(r[2])-10}" font-size="13" font-weight="700" fill="${css("--acc")}">router</text><text x="325" y="250" font-size="12" text-anchor="middle" fill="${css("--mut")}">average tokens per question (left is cheaper) · vertical: accuracy</text>`;
+ $("#rchart").innerHTML=h;
+ $("#rnote").textContent=r[0]>=0.5?"High threshold: nothing goes to the stronger model; Kazakh and Russian questions are answered via English. This is the project's chosen setting (0.95, picked in nested cross-validation).":r[0]<=0.15?"Low threshold: the router avoids risk and sends many questions to the stronger model. Accuracy rises to 0.80 but costs more tokens. Picking this point after looking at the curve would be overfitting.":"Middle ground: some risky questions go to the stronger model."}
+$("#rth").oninput=drawRouter;drawRouter();
+
+/* redraw charts on theme change */
+const redrawAll=()=>{drawBPE();drawCost();drawAcc();drawCalc();drawRouter()};
+const mq=matchMedia("(prefers-color-scheme: dark)");mq.addEventListener("change",redrawAll);
+$("#theme").onclick=()=>{const cur=document.documentElement.dataset.theme||(mq.matches?"dark":"light"),nx=cur==="dark"?"light":"dark";document.documentElement.dataset.theme=nx;try{localStorage.setItem("theme",nx)}catch(e){}redrawAll()};
+</script>
+</body></html>
